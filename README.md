@@ -2,6 +2,8 @@
 
 AI-powered GitHub repo explainer with file intelligence, dependency mapping, and one-click PPTX summaries.
 
+Live Demo: https://uncode-7801.onrender.com/
+
 ## Overview
 Uncode turns any public GitHub repo into a fast, shareable understanding. Paste a repo URL and get a human-friendly summary, file tree + hotspots, dependency list/graph, and a clean corporate deck preview with exportable PPTX.
 
