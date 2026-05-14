@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>uncode.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+    <script src="config.js"></script>
+</head>
+<body>
+
+<nav>
+    <div class="logo">uncode<span>.</span></div>
+    <div style="display: flex; gap: 20px; align-items: center;">
+        <span style="font-size: 0.9rem; text-transform: uppercase;">Home</span>
+    </div>
+</nav>
+
+<div class="container">
+    <div style="text-align: center; margin-bottom: 60px;">
+        <div class="badge badge-sparkle">AI Code Explainer</div>
+        <div style="font-size: 5rem; line-height: 0.9; margin-bottom: 20px;">
+            <div class="hero-text-box hero-mint">Understand</div>
+            <div class="hero-text-box hero-yellow">Any Repo</div>
+            <div class="hero-text-box hero-pink">In Seconds</div>
+        </div>
+        <p style="font-size: 1.2rem; text-transform: uppercase; opacity: 0.7;">Paste a GitHub link and let AI tell you the story behind the code.</p>
+    </div>
+
+    <div class="neo-brutal" id="search-box" style="max-width: 800px; margin: 0 auto 60px;">
+        <div style="display: flex; gap: 15px;">
+            <input type="text" id="repo-url" placeholder="PASTE GITHUB URL (e.g. facebook/react)" style="flex-grow: 1; padding: 18px; border: 3px solid black; font-size: 1.2rem; border-radius: 12px;">
+            <button id="btn-analyze" class="btn-pink">Analyze</button>
+        </div>
+    </div>
+
+    <div id="loading" class="loading">🔨 Digging into the code...</div>
+
+        <div id="main-ui" style="display: none;">
+            <div class="dashboard">
+            <div class="neo-brutal">
+                <div class="stats-column" id="stats-column">
+                    <div class="stat-item stat-accent-mint">
+                        <div class="stat-label">Total Files</div>
+                        <div id="stat-files" class="stat-value">0</div>
+                    </div>
+                    <div class="stat-item stat-accent-yellow">
+                        <div class="stat-label">Main Tech</div>
+                        <div id="stat-top-lang" class="stat-value">NONE</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Language Breakdown</div>
+                        <div id="stats-lang-list" class="stats-lang-list"></div>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-header"><span class="color-chip chip-mint">Summary</span></div>
+                    <div class="summary-actions">
+                        <button id="btn-copy-md" class="btn-mint btn-pill">Copy Markdown</button>
+                        <button id="btn-download-md" class="btn-yellow btn-pill">Download .md</button>
+                        <button id="btn-download-json" class="btn-pink btn-pill">Download JSON</button>
+                    </div>
+                    <div id="story-content" class="summary-body"></div>
+                    <div class="summary-extras">
+                        <details class="summary-panel" open>
+                            <summary><span class="color-chip chip-yellow">FAQ</span></summary>
+                            <div id="summary-faq" class="summary-panel-body"></div>
+                        </details>
+                        <details class="summary-panel" open>
+                            <summary><span class="color-chip chip-pink">Next Steps</span></summary>
+                            <div id="summary-next-steps" class="summary-panel-body"></div>
+                        </details>
+                    </div>
+                </div>
+
+                <div class="audio-controls">
+                    <button id="btn-play" class="btn-mint">Play Audio</button>
+                    <button id="btn-pause" class="btn-yellow">Pause</button>
+                    <button id="btn-resume" class="btn-pink">Resume</button>
+                    <button id="btn-stop" style="background: #000; color: #fff;">Stop</button>
+                </div>
+            </div>
+
+            <div class="neo-brutal" id="charts-card" style="background-color: #fff;">
+                <label style="text-transform: uppercase; font-size: 0.8rem; display: block; margin-bottom: 20px;">Deep Visual Analytics</label>
+                <div id="analytics-section" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div style="padding: 10px; border: 2px solid #000; border-radius: 15px;">
+                        <canvas id="langChart"></canvas>
+                    </div>
+                    <div style="padding: 10px; border: 2px solid #000; border-radius: 15px;">
+                        <canvas id="typeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="neo-brutal" id="file-intel">
+                <div class="panel-header">
+                    <span class="color-chip chip-mint">File Intelligence</span>
+                    <span id="tree-status" class="panel-status"></span>
+                </div>
+                <div class="panel-grid">
+                    <div class="panel-card">
+                        <div class="panel-title">File Tree</div>
+                        <div class="panel-toolbar">
+                            <input id="tree-filter" class="panel-input" type="text" placeholder="Filter files...">
+                            <span id="tree-count" class="panel-count">0 / 0</span>
+                        </div>
+                        <div id="file-tree" class="tree-container"></div>
+                    </div>
+                    <div class="panel-card">
+                        <div class="panel-title">Top Hotspots</div>
+                        <div id="hotspots" class="hotspot-list"></div>
+                    </div>
+                </div>
+                <div class="panel-header" style="margin-top: 20px;">
+                    <span class="color-chip chip-yellow">Dependency Map</span>
+                    <div class="dep-toggle">
+                        <button id="dep-view-list" class="btn-mint btn-pill">List</button>
+                        <button id="dep-view-graph" class="btn-yellow btn-pill">Graph</button>
+                    </div>
+                    <span id="dep-status" class="panel-status"></span>
+                </div>
+                <div class="panel-grid">
+                    <div class="panel-card">
+                        <div class="panel-title">Map List</div>
+                        <div id="dep-map" class="dep-list"></div>
+                        <div id="dep-graph" class="dep-graph" style="display: none;"></div>
+                    </div>
+                    <div class="panel-card">
+                        <div class="panel-title">Entry Points</div>
+                        <div id="entry-points" class="dep-list"></div>
+                        <div class="panel-title" style="margin-top: 16px;">Top Hubs</div>
+                        <div id="dep-hubs" class="dep-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="neo-brutal" style="text-align: center; background-color: #fff;">
+                <p style="text-transform: uppercase; margin-bottom: 15px; font-size: 0.9rem; opacity: 0.8;">Generate a clean corporate PPTX deck</p>
+                <button id="btn-gen-deck" class="btn-purple btn-pill" style="width: 100%;">Generate PPTX</button>
+                <div id="deck-status" class="deck-status"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="chat-bubble" id="chat-bubble">💬</div>
+<div class="chat-window" id="chat-window">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 2px solid var(--black); padding-bottom: 10px;">
+        <span style="text-transform: uppercase;">Repo Assistant</span>
+        <span id="close-chat" style="cursor: pointer; font-size: 1.2rem;">✕</span>
+    </div>
+    <div id="chat-messages">
+        <div class="chat-msg">I've read the code! Ask me anything about how this project works.</div>
+    </div>
+    <div class="chat-input-area">
+        <input type="text" id="chat-input" placeholder="Ask a question...">
+        <button id="btn-chat-send" style="padding: 10px 15px; font-size: 0.8rem; background: var(--pink);">Send</button>
+    </div>
+</div>
+
+<div id="deck-overlay">
+    <div class="slide" id="active-slide"></div>
+    <div id="deck-thumbs" class="deck-thumbs"></div>
+    <div class="deck-nav deck-nav-overlay">
+        <button onclick="changeSlide(-1)" class="btn-mint">Prev</button>
+        <button onclick="changeSlide(1)" class="btn-yellow">Next</button>
+        <button id="btn-download-deck" class="btn-pink">Download PPTX</button>
+        <button id="btn-regenerate-deck" class="btn-purple">Regenerate Deck</button>
+        <button onclick="closeDeck()" style="background: black; color: white;">Close</button>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="script.js" defer></script>
+
+</body>
+</html>
